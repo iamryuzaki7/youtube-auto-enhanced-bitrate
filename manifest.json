@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Auto 1080p Enhanced Bitrate",
+  "version": "1.0.0",
+  "description": "Automatically upgrades YouTube playback from standard 1080p to 1080p Enhanced bitrate using an event-driven, zero-polling architecture.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "YouTube 1080p Enhanced Bitrate",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/content/bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/core/quality-engine.js", "src/content/main-world.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}

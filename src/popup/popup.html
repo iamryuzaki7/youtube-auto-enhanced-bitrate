@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube 1080p Enhanced Bitrate</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <img class="brand-icon" src="../../icons/icon-32.png" alt="" width="24" height="24" />
+          <div class="brand-text">
+            <h1 class="title">1080p Enhanced</h1>
+            <p class="subtitle">Event-driven YouTube auto-upgrade</p>
+          </div>
+        </div>
+        <label class="switch" aria-label="Enable auto 1080p Enhanced bitrate">
+          <input id="enabledToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </header>
+
+      <section class="status-card" aria-live="polite">
+        <div class="status-row">
+          <span class="label">Status</span>
+          <span id="statusBadge" class="badge badge-muted">Checking…</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Active Quality</span>
+          <span id="qualityValue" class="value">—</span>
+        </div>
+        <p id="statusHint" class="hint">
+          Open a YouTube watch page to monitor playback quality.
+        </p>
+        <button id="resetAutoBtn" class="btn-reset" type="button" hidden>
+          Reset Video to Auto
+        </button>
+      </section>
+
+      <footer class="footer">
+        <span>Zero polling · Auto → 1080p → Enhanced</span>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
