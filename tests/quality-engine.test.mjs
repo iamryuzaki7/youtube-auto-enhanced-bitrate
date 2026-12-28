@@ -334,6 +334,8 @@ describe("zero-polling and manifest verification", () => {
 
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.content_scripts.length, 2);
+    assert.ok(manifest.permissions.includes("storage"));
+    assert.ok(manifest.permissions.includes("activeTab"));
 
     const referencedPaths = [
       manifest.action.default_popup,

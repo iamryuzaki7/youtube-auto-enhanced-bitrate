@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "YouTube Auto 1080p Enhanced Bitrate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automatically upgrades YouTube playback from standard 1080p to 1080p Enhanced bitrate using an event-driven, zero-polling architecture.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab"],
   "action": {
     "default_title": "YouTube 1080p Enhanced Bitrate",
     "default_popup": "src/popup/popup.html",
