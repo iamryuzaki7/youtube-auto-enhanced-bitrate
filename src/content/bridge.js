@@ -39,15 +39,6 @@
     });
   }
 
-  const pendingStatusResponders = [];
-
-  function flushPendingStatusResponders() {
-    while (pendingStatusResponders.length > 0) {
-      const respond = pendingStatusResponders.shift();
-      respond({ ok: true, status: { ...latestStatus, enabled } });
-    }
-  }
-
   window.addEventListener("message", (event) => {
     if (event.source !== window) {
       return;
@@ -62,7 +53,6 @@
       postToMain("REQUEST_STATUS");
     } else if (data.type === "STATUS_UPDATE" && data.status) {
       latestStatus = data.status;
-      flushPendingStatusResponders();
     }
   });
 
@@ -81,20 +71,9 @@
     }
 
     if (message.type === "GET_STATUS") {
-      let settled = false;
-      const finish = (payload) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        sendResponse(payload);
-      };
-
-      pendingStatusResponders.push(finish);
       postToMain("REQUEST_STATUS");
-      // Fallback ensures popup resolves even if main-world has not initialized yet.
-      requestAnimationFrame(() => finish({ ok: true, status: { ...latestStatus, enabled } }));
-      return true;
+      sendResponse({ ok: true, status: { ...latestStatus, enabled } });
+      return false;
     }
 
     if (message.type === "RESET_TO_AUTO") {

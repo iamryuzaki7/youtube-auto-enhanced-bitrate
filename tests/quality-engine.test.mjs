@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -349,3 +350,84 @@ describe("zero-polling and manifest verification", () => {
     }
   });
 });
+
+describe("popup YouTube tab detection", () => {
+  function runPopupOnTab({ tabUrl, statusResponse }) {
+    const rootDir = path.resolve(import.meta.dirname, "..");
+    const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, "manifest.json"), "utf8"));
+    const popupSource = fs.readFileSync(path.join(rootDir, "src/popup/popup.js"), "utf8");
+
+    const canReadTabUrl =
+      manifest.permissions.includes("activeTab") || manifest.permissions.includes("tabs");
+
+    const elements = {
+      enabledToggle: { checked: true, addEventListener() {} },
+      statusBadge: { textContent: "", className: "" },
+      qualityValue: { textContent: "" },
+      statusHint: { textContent: "" },
+      resetAutoBtn: { hidden: true, addEventListener() {} }
+    };
+
+    const sentMessages = [];
+    const context = {
+      document: { getElementById: (id) => elements[id] },
+      setTimeout,
+      chrome: {
+        runtime: { lastError: null },
+        storage: {
+          local: {
+            get: (defaults, cb) => cb({ ...defaults, enabled: true }),
+            set: (_items, cb) => cb?.()
+          }
+        },
+        tabs: {
+          query: (_query, cb) => {
+            const tab = { id: 42 };
+            if (canReadTabUrl) {
+              tab.url = tabUrl;
+            }
+            cb([tab]);
+          },
+          sendMessage: (tabId, message, cb) => {
+            sentMessages.push({ tabId, message });
+            cb(statusResponse);
+          }
+        }
+      }
+    };
+
+    vm.runInNewContext(popupSource, context);
+    return { elements, sentMessages };
+  }
+
+  it("detects a YouTube watch URL and displays upgraded status", () => {
+    const { elements, sentMessages } = runPopupOnTab({
+      tabUrl: "https://www.youtube.com/watch?v=abcDEF12345&t=120s",
+      statusResponse: {
+        ok: true,
+        status: {
+          status: "upgraded",
+          currentQuality: "hd1080",
+          currentLabel: "1080p Premium"
+        }
+      }
+    });
+
+    assert.equal(sentMessages.length, 1);
+    assert.equal(sentMessages[0].tabId, 42);
+    assert.equal(sentMessages[0].message.type, "GET_STATUS");
+    assert.equal(elements.statusBadge.textContent, "Upgraded");
+    assert.equal(elements.qualityValue.textContent, "1080p Premium");
+  });
+
+  it("shows Not on YouTube for non-YouTube URLs without messaging the tab", () => {
+    const { elements, sentMessages } = runPopupOnTab({
+      tabUrl: "https://example.com/",
+      statusResponse: null
+    });
+
+    assert.equal(sentMessages.length, 0);
+    assert.equal(elements.statusBadge.textContent, "Not on YouTube");
+  });
+});
+

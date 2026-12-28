@@ -82,10 +82,6 @@
         setBadge("Shorts / Other", "muted");
         statusHint.textContent = "Only active on standard YouTube watch pages.";
         break;
-      case "needs_refresh":
-        setBadge("Refresh Tab", "amber");
-        statusHint.textContent = "Reload this YouTube tab once after installing or updating the extension.";
-        break;
       case "no_player":
         setBadge("Waiting for Video", "blue");
         statusHint.textContent = "Open a video on YouTube to activate event-driven monitoring.";
@@ -102,9 +98,7 @@
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs?.[0];
       const url = tab?.url || "";
-      const isYouTubeUrl = url.startsWith("https://www.youtube.com/");
-
-      if (!tab?.id || (url && !isYouTubeUrl)) {
+      if (!tab?.id || !url.startsWith("https://www.youtube.com/")) {
         activeTabId = null;
         renderStatus(null, enabled);
         return;
@@ -113,11 +107,7 @@
       activeTabId = tab.id;
       chrome.tabs.sendMessage(tab.id, { type: "GET_STATUS" }, (response) => {
         if (chrome.runtime.lastError || !response?.ok) {
-          if (isYouTubeUrl) {
-            renderStatus({ status: "needs_refresh" }, enabled);
-          } else {
-            renderStatus(null, enabled);
-          }
+          renderStatus(null, enabled);
           return;
         }
         renderStatus(response.status, enabled);
